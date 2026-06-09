@@ -11,12 +11,14 @@ export default function AddAccountSheet({ onClose }) {
   const [subType, setSubType] = useState('Spending')
   const [balance, setBalance] = useState('')
   const [minBalance, setMinBalance] = useState('')
+  const [includeInAvailable, setIncludeInAvailable] = useState(true)
 
   async function handleSave() {
     if (!name.trim() || !balance) return
     await addAccount(name.trim(), type, parseFloat(balance), {
       minBalance: parseFloat(minBalance) || 0,
       subType: type === 'Bank Account' ? subType : null,
+      includeInAvailable,
     })
     onClose()
   }
@@ -71,11 +73,6 @@ export default function AddAccountSheet({ onClose }) {
                 </button>
               ))}
             </div>
-            {subType === 'Savings' && (
-              <p style={styles.hint}>
-                Savings balance won't count toward available to spend.
-              </p>
-            )}
           </div>
         )}
 
@@ -101,7 +98,38 @@ export default function AddAccountSheet({ onClose }) {
             value={minBalance}
             onChange={e => setMinBalance(e.target.value)}
           />
-          <p style={styles.hint}>Won't count toward available to spend.</p>
+          <p style={styles.hint}>
+            This amount is always kept reserved. Won't count toward available to spend.
+          </p>
+        </div>
+
+        <div style={styles.field}>
+          <label style={styles.label}>Include in Available to Spend</label>
+          <div style={styles.chipRow}>
+            <button
+              style={{
+                ...styles.chip,
+                ...(includeInAvailable ? styles.chipActive : {})
+              }}
+              onClick={() => setIncludeInAvailable(true)}
+            >
+              Yes
+            </button>
+            <button
+              style={{
+                ...styles.chip,
+                ...(!includeInAvailable ? styles.chipActive : {})
+              }}
+              onClick={() => setIncludeInAvailable(false)}
+            >
+              No
+            </button>
+          </div>
+          <p style={styles.hint}>
+            {includeInAvailable
+              ? 'Counts toward available to spend.'
+              : 'Only shows in net worth.'}
+          </p>
         </div>
 
         <button

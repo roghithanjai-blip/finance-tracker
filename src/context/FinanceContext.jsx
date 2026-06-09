@@ -109,20 +109,21 @@ export function FinanceProvider({ children }) {
   // ─── Accounts ───────────────────────────────────────────
 
   async function addAccount(name, type, balance, options = {}) {
-    const account = {
-      id: generateId(),
-      name,
-      type,
-      balance: parseFloat(balance),
-      createdAt: new Date().toISOString(),
-      archived: false,
-      minBalance: parseFloat(options.minBalance) || 0,
-      subType: options.subType || null,
-    }
-    await save(STORES.accounts, account)
-    setAccounts(prev => [...prev, account])
-    return account
+  const account = {
+    id: generateId(),
+    name,
+    type,
+    balance: parseFloat(balance),
+    createdAt: new Date().toISOString(),
+    archived: false,
+    minBalance: parseFloat(options.minBalance) || 0,
+    subType: options.subType || null,
+    includeInAvailable: options.includeInAvailable !== false,
   }
+  await save(STORES.accounts, account)
+  setAccounts(prev => [...prev, account])
+  return account
+}
 
   async function updateAccountBalance(accountId, newBalance) {
     const account = accounts.find(a => a.id === accountId)
@@ -320,11 +321,10 @@ export function FinanceProvider({ children }) {
     .reduce((sum, a) => sum + a.balance, 0)
 
   const available = accounts
-    .filter(a => !a.archived)
-    .filter(a => a.type !== 'Stash')
-    .filter(a => !(a.type === 'Bank Account' && a.subType === 'savings'))
-    .reduce((sum, a) => sum + Math.max(0, a.balance - (a.minBalance || 0)), 0)
-    - bills.filter(b => b.active).reduce((sum, b) => sum + b.amount, 0)
+  .filter(a => !a.archived)
+  .filter(a => a.includeInAvailable !== false)
+  .reduce((sum, a) => sum + Math.max(0, a.balance - (a.minBalance || 0)), 0)
+  - bills.filter(b => b.active).reduce((sum, b) => sum + b.amount, 0)
 
   const upcomingTotal = bills
     .filter(b => b.active)

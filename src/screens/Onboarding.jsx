@@ -17,6 +17,7 @@ export default function Onboarding() {
   const [subType, setSubType] = useState('Spending')
   const [startingBalance, setStartingBalance] = useState('')
   const [minBalance, setMinBalance] = useState('')
+  const [includeInAvailable, setIncludeInAvailable] = useState(true)
 
   // Step 3 state
   const [billName, setBillName] = useState('')
@@ -35,6 +36,7 @@ export default function Onboarding() {
     await addAccount(accountName.trim(), accountType, parseFloat(startingBalance), {
       minBalance: parseFloat(minBalance) || 0,
       subType: accountType === 'Bank Account' ? subType : null,
+      includeInAvailable,
     })
     setStep(3)
   }
@@ -135,11 +137,6 @@ export default function Onboarding() {
                     </button>
                   ))}
                 </div>
-                {subType === 'Savings' && (
-                  <p style={styles.subtypeHint}>
-                    Savings account balance won't count toward available to spend.
-                  </p>
-                )}
               </div>
             )}
 
@@ -166,7 +163,36 @@ export default function Onboarding() {
                 onChange={e => setMinBalance(e.target.value)}
               />
               <p style={styles.subtypeHint}>
-                Amount always kept in this account. Won't count toward available to spend.
+                This amount is always kept reserved. Won't count toward available to spend.
+              </p>
+            </div>
+
+            <div style={styles.field}>
+              <label style={styles.label}>Include in Available to Spend</label>
+              <div style={styles.toggleRow}>
+                <button
+                  style={{
+                    ...styles.typeButton,
+                    ...(includeInAvailable ? styles.typeButtonActive : {})
+                  }}
+                  onClick={() => setIncludeInAvailable(true)}
+                >
+                  Yes
+                </button>
+                <button
+                  style={{
+                    ...styles.typeButton,
+                    ...(!includeInAvailable ? styles.typeButtonActive : {})
+                  }}
+                  onClick={() => setIncludeInAvailable(false)}
+                >
+                  No
+                </button>
+              </div>
+              <p style={styles.subtypeHint}>
+                {includeInAvailable
+                  ? 'This account will count toward available to spend.'
+                  : 'This account will only show in net worth.'}
               </p>
             </div>
           </div>
@@ -315,7 +341,6 @@ const styles = {
     fontSize: '0.75rem',
     color: 'var(--text-muted)',
     lineHeight: 1.5,
-    marginTop: '-2px',
   },
   field: {
     display: 'flex',
@@ -342,6 +367,10 @@ const styles = {
   typeGrid: {
     display: 'flex',
     flexWrap: 'wrap',
+    gap: '8px',
+  },
+  toggleRow: {
+    display: 'flex',
     gap: '8px',
   },
   typeButton: {
